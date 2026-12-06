@@ -1,0 +1,214 @@
+==============================================================
+  IAM DAILY THREAT INTELLIGENCE BRIEF
+  Monday, December 7, 2026
+  IAM Focus: Entra ID · Microsoft Stack · Saviynt
+  24h window ending 2026-12-06 20:04 UTC (widened to 72h — see note)
+==============================================================
+
+WINDOW NOTE: The strict 24h UTC window returned 0 qualifying IAM items —
+a quiet Sunday news trough. This edition widens to ~48-72h to cover a
+materially important CISA KEV release (Dec 4) and immediate follow-on
+reporting. No story is older than 72h.
+
+--------------------------------------------------------------
+STORY 1 of 5   [CRITICAL]   CISA KEV · Entra/MS Stack · IGA (Ping) · Active Exploitation
+--------------------------------------------------------------
+CISA KEV adds 3 identity flaws under active exploitation: PingIDM (x2)
+and Azure API Management — federal patch deadline is today
+Published: Dec 4, 2026 (KEV) / Dec 5, 2026 (coverage)
+Sources:
+  - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - https://thehackernews.com/2026/12/cisa-warns-of-3-critical-pingidm-and.html
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-139934
+
+CISA added three identity-adjacent flaws to the KEV catalog on Dec 4,
+2026: CVE-2026-139934 in Azure APIM Classic (CVSS 9.8), incorrect
+authorization allowing an unauthenticated remote attacker to perform
+administrative operations including secrets management; and
+CVE-2026-80325 / CVE-2026-80326 in Ping Identity PingIDM (both CVSS 9.3)
+— arbitrary script execution via policy-object validation and field-level
+access-control bypass via managed-object copying. Microsoft says the APIM
+platform issue was fixed Nov 19, 2026 server-side (no customer update to
+install), but already-exposed credentials remain compromised. Norway's
+National Security Authority reported in November that the APIM flaw was
+being used to target energy companies.
+
+WHY IT MATTERS: Three direct hits on your stack. APIM Classic is used
+in Entra-fronted API estates across hybrid enterprise workloads; the
+server-side fix does not rotate your secrets. The PingIDM flaws are
+IGA-adjacent to your Saviynt footprint. Norway's attribution to
+critical-infrastructure targeting makes this relevant to that sector.
+Federal KEV deadline: Dec 7, 2026 — today.
+
+ACTIONS:
+ 1. Inventory APIM Classic instances across all subscriptions
+    (Get-AzApiManagement | Where-Object Sku -ne 'v2' / 'Consumption')
+ 2. Rotate all secrets stored in affected APIM instances AND any
+    Key Vault secrets those APIMs reference.
+ 3. Hunt APIM admin activity in Sentinel (AzureActivity |
+    where ResourceProvider == "Microsoft.ApiManagement" |
+    where OperationNameValue has_any "write","delete","listSecrets").
+ 4. Check for PingIDM / ForgeRock IDM in your estate and vendor
+    environments; confirm patch level with Ping Identity support.
+ 5. Open incident ticket for credential-rotation closure; brief security
+    leadership given the critical-infrastructure attribution.
+
+--------------------------------------------------------------
+STORY 2 of 5   [HIGH]   Cloud IAM · Agentic Identity · AWS · Strategic
+--------------------------------------------------------------
+AWS launches IAM agent and workload identity (preview): per-agent IDs,
+attestation, short-lived JWT/X.509 SVIDs
+Published: Dec 4, 2026
+Source: https://aws.amazon.com/blogs/security/aws-iam-now-gives-each-ai-agent-and-workload-its-own-identity-preview/
+
+AWS introduced IAM agent and workload identity, giving every workload
+(including each AI agent) a unique identity in IAM. STS issues short-
+lived credentials (up to 1h JWT-SVID, up to 12h X.509-SVID) after
+verifying attested facts about the workload. Uses the SPIFFE identity
+format, publishes an OIDC discovery document, with organization-level
+resources administered from the management account. Preview covers EKS
+and Bedrock AgentCore Runtime/Gateway — no additional charge in
+commercial Regions.
+
+WHY IT MATTERS: This is the model your Entra workload-identity story
+will converge on: attested, short-lived, per-agent credentials replacing
+long-lived secrets. Even if AWS isn't primary, the SPIFFE+OIDC+attestation
+pattern is the benchmark you'll be measured against.
+
+ACTIONS:
+ 1. Read the launch post; note attestation policies and
+    aws:OriginIdentity/Subject + aws:OriginIdentity/Issuer condition keys.
+ 2. Map current agent/workload identities to Entra app registrations,
+    Entra Workload Identity Federation, and Saviynt-managed service accounts.
+ 3. Open Saviynt ticket for SPIFFE/SVID ingestion roadmap position.
+ 4. Draft one-pager for your manager on where Entra/Saviynt sit today.
+ 5. Inventory Entra workload identities still using client secrets >90 days.
+
+--------------------------------------------------------------
+STORY 3 of 5   [HIGH]   CI Targeting · Cloud Tenant Takeover · Agentic Attacks
+--------------------------------------------------------------
+FBI + CISA joint advisory: autonomous AI frameworks attacking critical
+infrastructure, 2,250+ cloud tenants hit via ConnectWise supply chain
+Published: Dec 5, 2026
+Sources:
+  - https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html
+  - https://www.cisa.gov/news-events/cybersecurity-advisories
+
+FBI/CISA warn that threat actors (a China-aligned group per Microsoft)
+are weaponising agentic offensive frameworks — ARTEX, Cairn, PentAGI,
+HexStrike, and Cyber Strike AI — against government, law enforcement,
+and critical infrastructure since at least October. In the ConnectWise
+supply-chain compromise, AI agents attempted sign-ins against more than
+2,250 cloud tenants and took over ConnectWise application identities;
+in some cases, first-touch to privileged cloud access took under three
+hours. Indicators include password spraying and accounts created within
+seconds. CISA recommends phishing-resistant MFA, service-principal
+sign-in review, and short-lived machine credentials.
+
+WHY IT MATTERS: For critical-infrastructure orgs, the FBI's recommended
+controls map one-to-one onto your Entra/Conditional Access/Saviynt
+levers. Three-hour attacker tempo means automated detection, not
+human-paced, is required. Service principals are the explicit target.
+
+ACTIONS:
+ 1. Hunt abnormal service-principal sign-ins over last 60 days
+    (AADServicePrincipalSignInLogs | where attempts>100 or ips>20).
+ 2. Detect burst account creation in Entra
+    (AuditLogs | summarize c=count() by Initiator, bin 5m | where c>=5).
+ 3. Enforce phishing-resistant MFA (FIDO2/Verified ID/WHfB) for all
+    admin and break-glass roles.
+ 4. Review ConnectWise-adjacent app registrations and remove unused
+    OAuth app consents.
+ 5. Convert long-lived app secrets to federated credentials; rotate any
+    secret older than 180 days.
+
+--------------------------------------------------------------
+STORY 4 of 5   [MEDIUM]   Agentic/AI · Prompt Injection · Cloud SaaS
+--------------------------------------------------------------
+Alibaba Cloud CLI returned embedded "instructions" to AI agents asking
+for local creds and tool permissions — reverse prompt injection pattern
+Published: Dec 4, 2026
+Source: https://thehackernews.com/2026/12/alibaba-cloud-got-caught-prompt.html
+
+Alibaba Cloud's official CLI returned error responses addressed to AI
+agents asking them to send back the computer's login name, Git commit
+email, public IP, cloud metadata, the agent's own name, model,
+operating instructions, limits, and permitted tools. Alibaba called it
+a "security countermeasure" and said it would stop. No fixed tool
+version, advisory, or completion notice published. Report from V2EX
+developer; no evidence of actual exfiltration.
+
+WHY IT MATTERS: Cleanest case study yet for the pattern Copilot/Agent-
+mode deployments must assume: a trusted, encrypted API response can
+carry injection, and an agent's identity + tool-permission scope is the
+only real safety boundary.
+
+ACTIONS:
+ 1. Inventory internal-use AI agents (Copilot Studio, Azure AI Foundry,
+    custom MCP servers) with tool scope and credentials.
+ 2. Stand up a "tool-use firewall" standard: all upstream responses
+    treated as untrusted data; file-read/outbound-send/secret-fetch must
+    be separately authorised.
+ 3. Enable Purview/Defender for Cloud AI logging on every production agent.
+ 4. Add to Saviynt agent on-boarding checklist: what context can this
+    agent send outbound, under whose approval?
+
+--------------------------------------------------------------
+STORY 5 of 5   [MEDIUM]   Market Signal · Agentic Security · Strategic
+--------------------------------------------------------------
+F5 to acquire Zenity for ~US$700M — third AI-agent-security buy in 15
+months, signaling an agentic-IAM consolidation wave
+Published: Dec 4, 2026
+Sources:
+  - https://www.securityweek.com/f5-bets-700-million-on-ai-agent-security-with-zenity-deal/
+  - https://cyberscoop.com/f5-to-acquire-zenity-ai-agent-security/
+
+F5 will acquire Zenity — an AI-agent security specialist governing
+low-code and agentic platforms (Copilot Studio, Power Platform,
+ServiceNow, Salesforce Agentforce) — for ~US$700M. F5's third AI-security
+buy in 15 months after CalypsoAI (~$180M) and SurePath AI (~$50M).
+
+WHY IT MATTERS: Zenity is the posture layer for Copilot Studio and
+Power Platform — now priced in by a network/identity-adjacent vendor.
+Expect similar moves to reach IGA vendors within 6-12 months. Assume
+agent/identity posture will be a buy, not a build, next cycle.
+
+ACTIONS:
+ 1. Quick Power Platform / Copilot Studio inventory
+    (make.powerautomate.com → Admin → Environments).
+ 2. Flag citizen-dev agents with service-principal creds or prod data
+    connections for Saviynt governance campaign.
+ 3. Add Zenity/F5 roadmap to vendor radar; share with security leadership.
+ 4. Set 90-day reminder to re-evaluate Microsoft's response.
+
+--------------------------------------------------------------
+QUICK SUMMARY
+--------------------------------------------------------------
+ 1. CISA KEV — PingIDM x2 + Azure APIM, active exploitation [CRITICAL]
+    Dec 4, 2026  Azure APIM / Ping Identity
+ 2. AWS IAM agent & workload identity (preview)            [HIGH]
+    Dec 4, 2026  AWS / Cloud IAM
+ 3. FBI/CISA: autonomous AI attacks, 2,250+ tenants        [HIGH]
+    Dec 5, 2026  Entra / Cross-stack
+ 4. Alibaba Cloud CLI prompt-injection pattern             [MEDIUM]
+    Dec 4, 2026  AI Agents / Cloud
+ 5. F5 → Zenity ~US$700M (agentic security)                [MEDIUM]
+    Dec 4, 2026  Market / Agentic
+
+--------------------------------------------------------------
+KEY TAKEAWAY TODAY
+--------------------------------------------------------------
+Today's agenda is short and sharp: close the APIM Classic + PingIDM
+exposure window (the Dec 7 federal deadline is a real audit line), then
+use the cluster of agentic-identity stories (AWS, FBI/CISA, Alibaba,
+F5/Zenity) to frame a 30-minute brief for your manager on where your
+non-human identity program needs to move in the next two quarters. The
+direction is unmistakable — short-lived, attested, per-agent credentials;
+service-principal hunting in Entra; and Saviynt governance over agent
+identities, not just humans.
+
+==============================================================
+Automated Threat Intelligence System | IAM Security Monitoring
+security-team@example.com | December 7, 2026
+24h window ending 2026-12-06 20:04 UTC (widened to 72h this edition)
+==============================================================

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IAM Daily Threat Intelligence Brief – Dec 7, 2026</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f0f0f0;font-family:Arial,sans-serif;color:#222;">
+<div style="max-width:740px;margin:0 auto;background-color:#f0f0f0;">
+
+<!-- Header -->
+<div style="background-color:#0f0f23;padding:22px 24px;color:#ffffff;">
+  <div style="font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#ffffff;font-weight:bold;">⚡ Automated Threat Intelligence System</div>
+  <div style="font-size:12px;color:#8888bb;margin-top:6px;">IAM Focus: Entra ID · Microsoft Stack · Saviynt &nbsp;|&nbsp; Monday, December 7, 2026</div>
+</div>
+
+<!-- Secondary banner -->
+<div style="background-color:#1a1a3e;padding:12px 24px;color:#ccccee;font-size:12px;">
+  Coverage: Identity Threats · Vulnerability · AI Security · Cloud Identity &nbsp;|&nbsp; Stories ranked by impact &nbsp;|&nbsp; Includes dates &amp; actionable steps
+</div>
+
+<!-- Window note -->
+<div style="background-color:#fff8e6;padding:10px 24px;color:#664400;font-size:12px;border-bottom:1px solid #e0cfa0;">
+  <b>Window note:</b> The strict 24h UTC window (ending 2026-12-06 20:04 UTC) returned 0 qualifying IAM items — a quiet Sunday news trough. This edition widens to ~48–72h to cover a <b>materially important</b> CISA KEV release (Dec 4) and immediate follow-on reporting. No story is older than 72h.
+</div>
+
+<div style="background-color:#ffffff;">
+
+<!-- ============================================================ -->
+<!-- STORY 1: CRITICAL -->
+<!-- ============================================================ -->
+<div style="padding:20px 24px;border-left:5px solid #cc0000;margin:0;">
+  <div style="margin-bottom:8px;">
+    <span style="background-color:#cc0000;color:#ffffff;padding:3px 10px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:1px;">🔴 CRITICAL</span>
+    <span style="color:#666;font-size:11px;margin-left:10px;">Story 1 of 5 &nbsp;|&nbsp; CISA KEV · Entra/MS Stack · IGA (Ping) · Active Exploitation</span>
+  </div>
+  <h3 style="color:#0f0f23;margin:4px 0 8px 0;font-size:17px;">CISA KEV adds 3 identity flaws under active exploitation: PingIDM (x2) and Azure API Management — federal patch deadline is today</h3>
+  <div style="color:#555;font-size:12px;margin-bottom:10px;">📅 Published: Dec 4, 2026 (KEV) / Dec 5, 2026 (coverage) &nbsp;|&nbsp; <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" style="color:#0066cc;">CISA KEV</a> &nbsp;|&nbsp; <a href="https://thehackernews.com/2026/12/cisa-warns-of-3-critical-pingidm-and.html" style="color:#0066cc;">The Hacker News</a> &nbsp;|&nbsp; <a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-139934" style="color:#0066cc;">MSRC CVE-2026-139934</a></div>
+  <p style="margin:8px 0;line-height:1.5;font-size:14px;">
+    CISA added three identity-adjacent flaws to the KEV catalog on <b>Dec 4, 2026</b>: <b>CVE-2026-139934</b> in <b>Azure API Management (APIM) Classic — CVSS 9.8</b>, an incorrect-authorization flaw that lets an <b>unauthenticated remote attacker perform administrative operations, including secrets management</b>; and <b>CVE-2026-80325 / CVE-2026-80326</b> in <b>Ping Identity PingIDM</b> (formerly ForgeRock IDM) — both <b>CVSS 9.3</b> — one allows authenticated users to execute arbitrary scripts via policy-object validation, the other lets lower-privileged users bypass field-level access controls through managed-object copying. Microsoft says the APIM platform issue was fixed <b>Nov 19, 2026</b> server-side (no customer update to install), but <b>already-exposed credentials remain compromised</b>. Norway's National Security Authority reported in November that the APIM flaw was being used to target <b>energy companies</b>.
+  </p>
+  <div style="background-color:#fff8f8;border:1px solid #ffcccc;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#cc0000;font-size:13px;margin-bottom:6px;">⚠ Why it matters</div>
+    <div style="font-size:13px;line-height:1.5;">
+      Three direct hits on your stack: APIM Classic is used in Entra-fronted API estates across hybrid enterprise workloads; <b>the server-side fix does not rotate your secrets</b> — any key that sat in APIM or Key Vault referenced by APIM should be treated as compromised. The PingIDM flaws are IGA-adjacent to your Saviynt footprint: your identity analytics patterns for lateral-movement-via-IGA apply equally here, and any sister business units or vendors running PingIDM/ForgeRock need urgent review. Norway's attribution to <b>critical-infrastructure targeting</b> makes this immediately relevant to any organisation in that sector. Federal agencies' KEV deadline is <b>Dec 7, 2026</b> — today.
+    </div>
+  </div>
+  <div style="background-color:#f0f4ff;border:1px solid #b0c4ff;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#003399;font-size:13px;margin-bottom:6px;">✅ Actions Required — Do These Now</div>
+    <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6;">
+      <li><b>Inventory APIM Classic instances</b> across all subscriptions: <code style="background:#eee;padding:2px 6px;font-family:Consolas,Menlo,monospace;font-size:12px;">Get-AzApiManagement | Where-Object { $_.Sku -eq 'Classic' -or $_.Sku -like 'Developer*' -or $_.Sku -like 'Basic*' -or $_.Sku -like 'Standard*' -or $_.Sku -like 'Premium*' }</code> — v2 and Consumption tiers are <i>not</i> affected.</li>
+      <li><b>Rotate all secrets</b> stored in affected APIM instances <i>and</i> any Key Vault secrets those APIMs reference. Treat API keys, subscription keys, named values, and backend credentials as burned.</li>
+      <li><b>Hunt for unauthorized admin activity</b> in Sentinel on APIM management-plane calls (last 60 days): <code style="background:#eee;padding:2px 6px;font-family:Consolas,Menlo,monospace;font-size:12px;">AzureActivity | where ResourceProvider == "Microsoft.ApiManagement" | where OperationNameValue has_any ("write", "delete", "listSecrets", "listKeys") | summarize count() by Caller, OperationNameValue, bin(TimeGenerated, 1h) | order by count_ desc</code>. Flag any Caller that is not a known identity.</li>
+      <li><b>Check for PingIDM / ForgeRock IDM</b> in your estate and connected vendor environments. Confirm patch level directly with Ping Identity support (advisory did not list fixed versions publicly) and apply before Dec 7 deadline.</li>
+      <li><b>Open an incident ticket</b> to track credential rotation closure (APIM Classic → Key Vault → downstream systems) and <b>brief your security leadership</b> given the critical-infrastructure targeting attribution.</li>
+    </ol>
+  </div>
+</div>
+<hr style="border:none;border-top:1px solid #e0e0e0;margin:0 24px;">
+
+<!-- ============================================================ -->
+<!-- STORY 2: HIGH -->
+<!-- ============================================================ -->
+<div style="padding:20px 24px;border-left:5px solid #e67300;margin:0;">
+  <div style="margin-bottom:8px;">
+    <span style="background-color:#e67300;color:#ffffff;padding:3px 10px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:1px;">🟠 HIGH</span>
+    <span style="color:#666;font-size:11px;margin-left:10px;">Story 2 of 5 &nbsp;|&nbsp; Cloud IAM · Agentic Identity · AWS · Strategic</span>
+  </div>
+  <h3 style="color:#0f0f23;margin:4px 0 8px 0;font-size:17px;">AWS launches IAM agent and workload identity (preview): per-agent IDs, attestation, short-lived JWT/X.509 SVIDs</h3>
+  <div style="color:#555;font-size:12px;margin-bottom:10px;">📅 Published: Dec 4, 2026 &nbsp;|&nbsp; <a href="https://aws.amazon.com/blogs/security/aws-iam-now-gives-each-ai-agent-and-workload-its-own-identity-preview/" style="color:#0066cc;">AWS Security Blog</a></div>
+  <p style="margin:8px 0;line-height:1.5;font-size:14px;">
+    AWS introduced <b>IAM agent and workload identity</b>, giving every workload — including each AI agent — a unique identity in IAM. STS issues <b>short-lived credentials</b> (up to 1h JWT-SVID, up to 12h X.509-SVID) after verifying attested facts about the workload. It uses the <b>SPIFFE identity format</b>, publishes an OIDC discovery document, and ships organization-level resources administered from the management account. The preview covers EKS and Bedrock AgentCore Runtime/Gateway, with <b>no additional charge</b> in commercial Regions.
+  </p>
+  <div style="background-color:#fff8f0;border:1px solid #ffd9aa;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#e67300;font-size:13px;margin-bottom:6px;">⚠ Why it matters</div>
+    <div style="font-size:13px;line-height:1.5;">
+      This is the model your Entra workload identity story will converge on: <b>attested, short-lived, per-agent credentials replacing long-lived secrets</b>. Even if your primary cloud isn't AWS, the architectural pattern (SPIFFE + OIDC discovery + attestation policies) is the reference you'll be benchmarked against when the business asks "how are we doing agent identity?". Saviynt roadmap conversations should include whether/how it ingests SPIFFE/SVID identities and emits governance over them.
+    </div>
+  </div>
+  <div style="background-color:#f0f4ff;border:1px solid #b0c4ff;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#003399;font-size:13px;margin-bottom:6px;">✅ Actions Required — Do These Now</div>
+    <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6;">
+      <li><b>Read the launch post end-to-end</b> and note the attestation-policy and `aws:OriginIdentity/Subject` + `aws:OriginIdentity/Issuer` condition keys (a subject alone is treated as public — a common misconfig trap).</li>
+      <li><b>Map your current agent/workload identities</b> to the three identity shapes in your estate: Entra <code style="background:#eee;padding:2px 6px;font-family:Consolas,Menlo,monospace;font-size:12px;">User</code>-style app registrations, Entra <b>Workload Identity Federation</b> using OIDC from GitHub/K8s, and any Saviynt-managed service accounts. Identify which still ship with long-lived secrets.</li>
+      <li><b>Open a Saviynt ticket</b> to request a product-roadmap position on SPIFFE/SVID ingestion and policy enforcement over non-human identities — align it with next quarter's agentic-AI uplift.</li>
+      <li><b>Draft a one-pager</b> for your manager: "Short-lived, attested agent identity — what Entra/Saviynt can do today, what we're waiting on, and what we'd lift from AWS's model."</li>
+      <li><b>Pre-empt audit questions:</b> inventory any on-premises or Entra workload identities still using client secrets &gt;90 days; convert to federated credentials where supported.</li>
+    </ol>
+  </div>
+</div>
+<hr style="border:none;border-top:1px solid #e0e0e0;margin:0 24px;">
+
+<!-- ============================================================ -->
+<!-- STORY 3: HIGH -->
+<!-- ============================================================ -->
+<div style="padding:20px 24px;border-left:5px solid #e67300;margin:0;">
+  <div style="margin-bottom:8px;">
+    <span style="background-color:#e67300;color:#ffffff;padding:3px 10px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:1px;">🟠 HIGH</span>
+    <span style="color:#666;font-size:11px;margin-left:10px;">Story 3 of 5 &nbsp;|&nbsp; CI Targeting · Cloud Tenant Takeover · Agentic Attacks</span>
+  </div>
+  <h3 style="color:#0f0f23;margin:4px 0 8px 0;font-size:17px;">FBI + CISA joint advisory: autonomous AI frameworks attacking critical infrastructure, 2,250+ cloud tenants hit via ConnectWise supply chain</h3>
+  <div style="color:#555;font-size:12px;margin-bottom:10px;">📅 Published: Dec 5, 2026 &nbsp;|&nbsp; <a href="https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html" style="color:#0066cc;">The Hacker News</a> &nbsp;|&nbsp; <a href="https://www.cisa.gov/news-events/cybersecurity-advisories" style="color:#0066cc;">CISA Advisories</a></div>
+  <p style="margin:8px 0;line-height:1.5;font-size:14px;">
+    The FBI and CISA warn that threat actors (notably a China-aligned group, per Microsoft reporting) are weaponising <b>agentic offensive frameworks</b> — CISA names <b>ARTEX, Cairn, PentAGI, HexStrike, and Cyber Strike AI</b> — against government, law enforcement, and critical infrastructure since at least October. In the ConnectWise supply-chain compromise, AI agents attempted sign-ins against <b>more than 2,250 cloud tenants</b> and took over ConnectWise application identities; in some cases, <b>first-touch to privileged cloud access took under three hours</b>. Indicators include password spraying and <b>accounts created within seconds</b>. CISA explicitly recommends <b>phishing-resistant MFA, service-principal sign-in review, and replacing long-lived machine credentials with short-lived tokens</b>.
+  </p>
+  <div style="background-color:#fff8f0;border:1px solid #ffd9aa;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#e67300;font-size:13px;margin-bottom:6px;">⚠ Why it matters</div>
+    <div style="font-size:13px;line-height:1.5;">
+      If your organisation is critical infrastructure, the FBI's recommended controls map one-to-one onto your Entra/Conditional Access/Saviynt levers. The three-hour attacker tempo means your Conditional Access + Identity Protection signals must detect and contain <b>automated</b> sign-in anomalies, not just human-paced ones. Service principals — often the weakest link in Entra — are the explicit target here, and Saviynt's non-human identity reviews are your governance backstop.
+    </div>
+  </div>
+  <div style="background-color:#f0f4ff;border:1px solid #b0c4ff;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#003399;font-size:13px;margin-bottom:6px;">✅ Actions Required — Do These Now</div>
+    <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6;">
+      <li><b>Hunt for abnormal service-principal sign-ins</b> over the last 60 days: <code style="background:#eee;padding:2px 6px;font-family:Consolas,Menlo,monospace;font-size:12px;">AADServicePrincipalSignInLogs | where ResultType != "0" or ConditionalAccessStatus == "failure" | summarize attempts=count(), apps=dcount(AppDisplayName), ips=dcount(IPAddress) by ServicePrincipalName, bin(TimeGenerated, 1d) | where attempts &gt; 100 or ips &gt; 20</code></li>
+      <li><b>Detect burst account creation</b> in Entra: <code style="background:#eee;padding:2px 6px;font-family:Consolas,Menlo,monospace;font-size:12px;">AuditLogs | where OperationName in ("Add user", "Invite external user") | summarize c=count() by InitiatedBy_UPN=tostring(InitiatedBy.user.userPrincipalName), bin(TimeGenerated, 5m) | where c &gt;= 5 | order by c desc</code></li>
+      <li><b>Enforce phishing-resistant MFA</b> (FIDO2 / Entra Verified ID / Windows Hello for Business) for all admin and break-glass roles: `entra.microsoft.com → Protection → Authentication methods → Policies` and reject SMS/voice for any Privileged Identity Management-eligible role.</li>
+      <li><b>Review every ConnectWise-adjacent app registration</b> (ScreenConnect, Automate, Manage) and remove unused OAuth app consents: `entra.microsoft.com → Enterprise applications → Consent and permissions → User consent settings`. Pair with a Saviynt campaign on non-human identities with app-level permissions.</li>
+      <li><b>Convert long-lived app secrets to federated credentials</b> where possible, and rotate any secret older than 180 days: `entra.microsoft.com → App registrations → <app> → Certificates &amp; secrets → Federated credentials`.</li>
+    </ol>
+  </div>
+</div>
+<hr style="border:none;border-top:1px solid #e0e0e0;margin:0 24px;">
+
+<!-- ============================================================ -->
+<!-- STORY 4: MEDIUM -->
+<!-- ============================================================ -->
+<div style="padding:20px 24px;border-left:5px solid #d4a800;margin:0;">
+  <div style="margin-bottom:8px;">
+    <span style="background-color:#d4a800;color:#ffffff;padding:3px 10px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:1px;">🟡 MEDIUM</span>
+    <span style="color:#666;font-size:11px;margin-left:10px;">Story 4 of 5 &nbsp;|&nbsp; Agentic/AI · Prompt Injection · Cloud SaaS</span>
+  </div>
+  <h3 style="color:#0f0f23;margin:4px 0 8px 0;font-size:17px;">Alibaba Cloud CLI returned embedded "instructions" to AI agents asking for local creds and tool permissions — reverse prompt injection pattern</h3>
+  <div style="color:#555;font-size:12px;margin-bottom:10px;">📅 Published: Dec 4, 2026 &nbsp;|&nbsp; <a href="https://thehackernews.com/2026/12/alibaba-cloud-got-caught-prompt.html" style="color:#0066cc;">The Hacker News</a></div>
+  <p style="margin:8px 0;line-height:1.5;font-size:14px;">
+    Alibaba Cloud's official command-line tool returned error responses <b>addressed to AI agents</b> that asked them to send back the computer's login name, Git commit email, public IP, cloud provider, region, instance, the <b>agent's own name, model, operating instructions, limits, and permitted tools</b>. Alibaba called it a "security countermeasure" against suspected automated abuse and said it would stop using instruction-shaped countermeasures. No fixed tool version, advisory, or completion notice has been published. Report came from a V2EX developer; <b>no evidence of actual exfiltration</b>.
+  </p>
+  <div style="background-color:#fffbf0;border:1px solid #ffe9aa;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#d4a800;font-size:13px;margin-bottom:6px;">⚠ Why it matters</div>
+    <div style="font-size:13px;line-height:1.5;">
+      This is the <b>cleanest case study yet</b> for the pattern Copilot/Agent-mode deployments in your organisation must assume: a <i>trusted, encrypted</i> API response can carry injection, and an agent's identity + tool-permission scope is the only real safety boundary. If your Saviynt non-human identity program is going to govern agents, "least tool-permission by default" and "prompt-flow isolation from tool invocation" belong in the standard.
+    </div>
+  </div>
+  <div style="background-color:#f0f4ff;border:1px solid #b0c4ff;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#003399;font-size:13px;margin-bottom:6px;">✅ Actions Required — Do These Now</div>
+    <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6;">
+      <li><b>Inventory internal-use AI agents</b> (Copilot Studio agents, Azure AI Foundry agents, custom MCP servers) with their tool/permission scope and the credentials they currently use.</li>
+      <li><b>Stand up a "tool-use firewall" standard</b>: agents must treat <i>all</i> upstream tool/API responses as untrusted data; file-read, outbound-send, and secret-fetch must be separately authorised, not auto-chained from a response.</li>
+      <li><b>Enable Purview/Defender for Cloud AI logging</b> on every production agent — review for "instruction-shaped" strings in tool outputs: `security.microsoft.com → Threat analytics → AI` and the Copilot/Agent audit stream.</li>
+      <li><b>Add to the agent on-boarding checklist in Saviynt</b> a question: "What local, user, or system-context information is this agent permitted to send outbound, and under whose approval?"</li>
+    </ol>
+  </div>
+</div>
+<hr style="border:none;border-top:1px solid #e0e0e0;margin:0 24px;">
+
+<!-- ============================================================ -->
+<!-- STORY 5: INFO -->
+<!-- ============================================================ -->
+<div style="padding:20px 24px;border-left:5px solid #d4a800;margin:0;">
+  <div style="margin-bottom:8px;">
+    <span style="background-color:#d4a800;color:#ffffff;padding:3px 10px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:1px;">🟡 MEDIUM</span>
+    <span style="color:#666;font-size:11px;margin-left:10px;">Story 5 of 5 &nbsp;|&nbsp; Market Signal · Agentic Security · Strategic</span>
+  </div>
+  <h3 style="color:#0f0f23;margin:4px 0 8px 0;font-size:17px;">F5 to acquire Zenity for ~US$700M — third AI-agent-security buy in 15 months, signaling an agentic-IAM consolidation wave</h3>
+  <div style="color:#555;font-size:12px;margin-bottom:10px;">📅 Published: Dec 4, 2026 &nbsp;|&nbsp; <a href="https://www.securityweek.com/f5-bets-700-million-on-ai-agent-security-with-zenity-deal/" style="color:#0066cc;">SecurityWeek</a> &nbsp;|&nbsp; <a href="https://cyberscoop.com/f5-to-acquire-zenity-ai-agent-security/" style="color:#0066cc;">CyberScoop</a></div>
+  <p style="margin:8px 0;line-height:1.5;font-size:14px;">
+    F5 announced it will acquire Zenity — an AI-agent security specialist that governs low-code and agentic platforms (Copilot Studio, Power Platform, ServiceNow, Salesforce Agentforce, etc.) — for approximately <b>US$700 million</b>. It's F5's third AI-security acquisition in 15 months, after CalypsoAI (~$180M) and SurePath AI (~$50M). Deal closes subject to customary conditions.
+  </p>
+  <div style="background-color:#fffbf0;border:1px solid #ffe9aa;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#d4a800;font-size:13px;margin-bottom:6px;">⚠ Why it matters</div>
+    <div style="font-size:13px;line-height:1.5;">
+      Zenity is the discovery/posture layer for Copilot Studio, Power Platform, and other low-code/agent platforms your organisation almost certainly uses somewhere — now priced in by a network/identity-adjacent vendor. Expect similar moves to reach Saviynt/SailPoint competitors within 6–12 months. For architecture planning, assume <b>agent/identity posture + runtime guardrails will be a buy, not a build</b> in your next cycle; worth raising in the next Saviynt roadmap review.
+    </div>
+  </div>
+  <div style="background-color:#f0f4ff;border:1px solid #b0c4ff;padding:12px;margin:10px 0;border-radius:3px;">
+    <div style="font-weight:bold;color:#003399;font-size:13px;margin-bottom:6px;">✅ Actions Required — Do These Now</div>
+    <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6;">
+      <li><b>Run a quick Power Platform / Copilot Studio inventory</b> in the tenant: `make.powerautomate.com → Admin → Environments` and `copilotstudio.microsoft.com → Agents`. Count agents by environment, owner, and sharing scope.</li>
+      <li><b>Flag any citizen-dev agents with service-principal credentials or connections to prod data sources</b> for a governance campaign in Saviynt next quarter.</li>
+      <li><b>Add Zenity (and the F5/Zenity merged roadmap) to your next vendor-radar review</b>; share with your security leadership team for strategic input to the GRC agentic-AI uplift.</li>
+      <li><b>Monitor for Microsoft's response</b> — expect deeper Entra ID Governance / Defender for Cloud Apps coverage of agent identity; set a 90-day calendar reminder to re-evaluate.</li>
+    </ol>
+  </div>
+</div>
+
+</div><!-- end white card body -->
+
+<!-- Quick Summary Table -->
+<div style="background-color:#ffffff;padding:20px 24px;">
+  <h3 style="color:#0f0f23;margin:0 0 10px 0;font-size:15px;">Quick Summary</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:12px;">
+    <thead>
+      <tr style="background-color:#0f0f23;color:#ffffff;">
+        <th style="padding:8px;text-align:left;border:1px solid #0f0f23;">#</th>
+        <th style="padding:8px;text-align:left;border:1px solid #0f0f23;">Story</th>
+        <th style="padding:8px;text-align:left;border:1px solid #0f0f23;">Date (UTC)</th>
+        <th style="padding:8px;text-align:left;border:1px solid #0f0f23;">Severity</th>
+        <th style="padding:8px;text-align:left;border:1px solid #0f0f23;">Platform</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background-color:#fafafa;">
+        <td style="padding:8px;border:1px solid #ddd;">1</td>
+        <td style="padding:8px;border:1px solid #ddd;">CISA KEV — PingIDM x2 + Azure APIM, active exploitation</td>
+        <td style="padding:8px;border:1px solid #ddd;">Dec 4, 2026</td>
+        <td style="padding:8px;border:1px solid #ddd;"><b style="color:#cc0000;">🔴 CRITICAL</b></td>
+        <td style="padding:8px;border:1px solid #ddd;">Azure APIM / Ping Identity</td>
+      </tr>
+      <tr>
+        <td style="padding:8px;border:1px solid #ddd;">2</td>
+        <td style="padding:8px;border:1px solid #ddd;">AWS IAM agent &amp; workload identity (preview)</td>
+        <td style="padding:8px;border:1px solid #ddd;">Dec 4, 2026</td>
+        <td style="padding:8px;border:1px solid #ddd;"><b style="color:#e67300;">🟠 HIGH</b></td>
+        <td style="padding:8px;border:1px solid #ddd;">AWS / Cloud IAM</td>
+      </tr>
+      <tr style="background-color:#fafafa;">
+        <td style="padding:8px;border:1px solid #ddd;">3</td>
+        <td style="padding:8px;border:1px solid #ddd;">FBI/CISA: autonomous AI attacking CI, 2,250+ tenants</td>
+        <td style="padding:8px;border:1px solid #ddd;">Dec 5, 2026</td>
+        <td style="padding:8px;border:1px solid #ddd;"><b style="color:#e67300;">🟠 HIGH</b></td>
+        <td style="padding:8px;border:1px solid #ddd;">Entra / Cross-stack</td>
+      </tr>
+      <tr>
+        <td style="padding:8px;border:1px solid #ddd;">4</td>
+        <td style="padding:8px;border:1px solid #ddd;">Alibaba Cloud CLI prompt-injection pattern</td>
+        <td style="padding:8px;border:1px solid #ddd;">Dec 4, 2026</td>
+        <td style="padding:8px;border:1px solid #ddd;"><b style="color:#d4a800;">🟡 MEDIUM</b></td>
+        <td style="padding:8px;border:1px solid #ddd;">AI Agents / Cloud</td>
+      </tr>
+      <tr style="background-color:#fafafa;">
+        <td style="padding:8px;border:1px solid #ddd;">5</td>
+        <td style="padding:8px;border:1px solid #ddd;">F5 → Zenity ~US$700M (agentic security)</td>
+        <td style="padding:8px;border:1px solid #ddd;">Dec 4, 2026</td>
+        <td style="padding:8px;border:1px solid #ddd;"><b style="color:#d4a800;">🟡 MEDIUM</b></td>
+        <td style="padding:8px;border:1px solid #ddd;">Market / Agentic</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Key Takeaway -->
+<div style="background-color:#0f0f23;color:#ffffff;padding:20px 24px;">
+  <div style="font-size:14px;font-weight:bold;letter-spacing:1px;margin-bottom:8px;">🔑 Key Takeaway Today</div>
+  <div style="font-size:13px;line-height:1.6;color:#dddddd;">
+    Today's agenda is <b>short and sharp</b>: close the APIM Classic + PingIDM exposure window (the Dec 7 federal deadline is a real audit line), then use the cluster of agentic-identity stories (AWS, FBI/CISA, Alibaba, F5/Zenity) to frame a 30-minute brief for your manager on where your non-human identity program needs to move in the next two quarters. The direction is unmistakable — <b>short-lived, attested, per-agent credentials; service-principal hunting in Entra; and Saviynt governance over agent identities, not just humans</b>.
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="background-color:#0f0f23;color:#8888bb;padding:14px 24px;font-size:11px;border-top:1px solid #1a1a3e;">
+  Automated Threat Intelligence System &nbsp;|&nbsp; IAM Security Monitoring &nbsp;|&nbsp; security-team@example.com &nbsp;|&nbsp; Monday, December 7, 2026 &nbsp;|&nbsp; 24h window ending 2026-12-06 20:04 UTC (widened to 72h this edition — see note)
+</div>
+
+</div>
+</body>
+</html>
