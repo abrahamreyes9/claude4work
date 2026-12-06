@@ -14,7 +14,7 @@ Replace these placeholders throughout this file before running:
 | `<ORGANISATION>` | Their organisation (keep generic in this repo) |
 | `<LOCAL_TIMEZONE>` | Timezone for the run-log timestamp |
 | `<FOOTER_CONTACT>` | Contact shown in the footer |
-| `<RECIPIENT_EMAILS>` | Comma-separated draft recipients |
+| `<RECIPIENT_EMAILS>` | Comma-separated Outlook draft recipients (work addresses) |
 | `<STAKEHOLDER_MANAGER>` / `<STAKEHOLDER_SECURITY_LEAD>` | People referenced in actions |
 
 ## Role
@@ -152,7 +152,9 @@ Email-safe HTML, inline CSS only, Arial, max-width 740px. No JavaScript, no exte
 2. Save a plain-text fallback to `iam-daily-brief-<YYYY-MM-DD>.txt`
 3. Save a short run log to `iam-daily-brief-<YYYY-MM-DD>-run-log.md` (feed status counts, pipeline counts, selected stories, verification notes, limitations)
 4. Deliver all three to the user (render the HTML).
-5. If Gmail tools are available: prepare a **Gmail DRAFT only** (do not send) addressed `To: <RECIPIENT_EMAILS>`, subject as above, body = the HTML (plain-text alternative in `body`).
+5. Prepare an **Outlook DRAFT only** (never send). Do **not** use Gmail.
+   - If Outlook / Microsoft 365 mail tools are available: create a draft in the user's Outlook mailbox addressed `To: <RECIPIENT_EMAILS>`, subject as above, body = the HTML (content type HTML). Leave it in Drafts.
+   - If no Outlook tool is available: save `iam-daily-brief-<YYYY-MM-DD>.eml` with headers `To: <RECIPIENT_EMAILS>`, `Subject: <subject>`, `X-Unsent: 1`, `MIME-Version: 1.0`, `Content-Type: text/html; charset=utf-8`, and the HTML as the body. Opening it in Outlook gives an editable, unsent draft.
 6. Reply with subject line, story count, critical count, feed processing summary, and any important limitations or unverifiable claims qualifying any story.
 
 ## Quality gate (verify before delivering)

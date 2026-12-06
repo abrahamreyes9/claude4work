@@ -80,4 +80,4 @@
 - HTML: `/home/claude/iam-daily-brief-2026-12-07.html`
 - Text: `/home/claude/iam-daily-brief-2026-12-07.txt`
 - Run log: `/home/claude/iam-daily-brief-2026-12-07-run-log.md`
-- Gmail draft: prepared (see next step)
+- Outlook draft: prepared in Drafts (not sent)

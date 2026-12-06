@@ -29,14 +29,14 @@ Run the IAM Daily Threat Intelligence Brief exactly as specified in the attached
 - Use the .txt and run-log examples as the format for the fallback and run log.
 - Verify every selected story against its source page before writing it up. Do not invent CVEs, CVSS scores, KEV status, or links.
 - Save outputs as iam-daily-brief-<YYYY-MM-DD>.html / .txt / -run-log.md.
-- Create a Gmail DRAFT only (never send) if Gmail tools are available.
+- Create an Outlook DRAFT only (never send). Do not use Gmail. If no Outlook tool is available, save an .eml file with X-Unsent: 1 that opens as an Outlook draft.
 - Reply with subject line, story count, critical count, feed summary, and any limitations.
 ```
 
 ## Things to check at work
 
 - **Network access:** the sandbox needs outbound HTTPS to the feed domains. If your work environment blocks them, the fetch step will return empty files; ask IT to allowlist, or paste in the articles manually.
-- **Gmail:** set `<RECIPIENT_EMAILS>` in `PROMPT.md`. Check your employer's policy before sending work-environment content to personal addresses.
+- **Outlook:** connect the Microsoft 365 / Outlook connector in work Claude so it can create drafts in your mailbox. If you don't, the brief is saved as an `.eml` file that opens in Outlook as an unsent draft. Set `<RECIPIENT_EMAILS>` in `PROMPT.md` to work addresses.
 - **Python 3** is needed for `parse_feeds.py` (standard library only, no installs).
 - **Dead feeds:** MSRC blog, Entra blog, Okta blog and CISA all-advisories XML did not work on the Dec 7 2026 run. See `PROMPT.md` for details.
 - **Placeholders:** fill in the Configuration table at the top of `PROMPT.md` (reader, role, organisation, stakeholders, recipients). The examples use generic wording such as "your manager" and "security leadership".
